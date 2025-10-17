@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verified KYC Users</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .users-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .users-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .users-header h2 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .user-card {
+            padding: 1.5rem;
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.3s ease;
+        }
+
+        .user-card:hover {
+            background-color: #f8f9fa;
+        }
+
+        .user-card:last-child {
+            border-bottom: none;
+        }
+
+        .user-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .user-detail {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-detail label {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+            font-size: 0.9rem;
+        }
+
+        .user-detail span {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .kyc-section {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+        }
+
+        .kyc-section h3 {
+            color: #333;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .kyc-details {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 0.75rem;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-approved {
+            background-color: #d4edda;
+            color: #155724;
+        }
+
+        .status-pending {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .status-rejected {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid rgba(102, 126, 234, 0.3);
+            border-radius: 50%;
+            border-top-color: #667eea;
+            animation: spin 1s ease-in-out infinite;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .error-message {
+            background: #fee;
+            color: #c33;
+            padding: 1rem;
+            border-radius: 5px;
+            margin: 1rem;
+            text-align: center;
+        }
+
+        .refresh-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: transform 0.2s ease;
+            margin-top: 1rem;
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            transition: background-color 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button class="back-btn" onclick="window.location.href='index.html'">← Back to Home</button>
+        
+        <div class="header">
+            <h1>Verified KYC Users</h1>
+            <p>View all users who have completed KYC verification</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="loading-spinner"></div>
+            <div>Loading verified KYC users...</div>
+        </div>
+
+        <div id="error" class="error-message" style="display: none;"></div>
+
+        <div id="content" style="display: none;">
+            <div class="stats-container">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalUsers">0</div>
+                    <div class="stat-label">Total Verified Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="approvedKyc">0</div>
+                    <div class="stat-label">Approved KYC</div>
+                </div>
+            </div>
+
+            <div class="users-container">
+                <div class="users-header">
+                    <h2>User Details</h2>
+                </div>
+                <div id="usersList"></div>
+            </div>
+
+            <div style="text-align: center;">
+                <button class="refresh-btn" onclick="loadVerifiedKycUsers()">Refresh Data</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:3000'; // Change this to your actual API URL
+        const VERIFIED_KYC_ENDPOINT = '/users/verified-kyc';
+
+        // Load verified KYC users
+        async function loadVerifiedKycUsers() {
+            const loadingDiv = document.getElementById('loading');
+            const errorDiv = document.getElementById('error');
+            const contentDiv = document.getElementById('content');
+            
+            // Show loading state
+            loadingDiv.style.display = 'block';
+            errorDiv.style.display = 'none';
+            contentDiv.style.display = 'none';
+
+            try {
+                const accessToken = localStorage.getItem('access_token');
+                
+                if (!accessToken) {
+                    throw new Error('No access token found. Please login first.');
+                }
+
+                const response = await fetch(`${API_BASE_URL}${VERIFIED_KYC_ENDPOINT}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${accessToken}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({}));
+                    throw new Error(errorData.message || `HTTP error! status: ${response.status}`);
+                }
+
+                const data = await response.json();
+                console.log('Verified KYC data:', data);
+
+                // Hide loading and show content
+                loadingDiv.style.display = 'none';
+                contentDiv.style.display = 'block';
+
+                // Update statistics
+                updateStatistics(data);
+
+                // Display users
+                displayUsers(data.data || []);
+
+            } catch (error) {
+                console.error('Error loading verified KYC users:', error);
+                
+                // Hide loading and show error
+                loadingDiv.style.display = 'none';
+                errorDiv.style.display = 'block';
+                errorDiv.textContent = error.message || 'Failed to load verified KYC users. Please try again.';
+            }
+        }
+
+        // Update statistics
+        function updateStatistics(data) {
+            const totalUsers = data.count || 0;
+            const approvedKyc = data.data ? data.data.filter(user => user.kyc && user.kyc.status === 'approved').length : 0;
+
+            document.getElementById('totalUsers').textContent = totalUsers;
+            document.getElementById('approvedKyc').textContent = approvedKyc;
+        }
+
+        // Display users
+        function displayUsers(users) {
+            const usersList = document.getElementById('usersList');
+            
+            if (!users || users.length === 0) {
+                usersList.innerHTML = '<div style="padding: 2rem; text-align: center; color: #666;">No verified KYC users found.</div>';
+                return;
+            }
+
+            usersList.innerHTML = users.map(user => `
+                <div class="user-card">
+                    <div class="user-info">
+                        <div class="user-detail">
+                            <label>Name</label>
+                            <span>${user.name || user.displayName || 'N/A'}</span>
+                        </div>
+                        <div class="user-detail">
+                            <label>Email</label>
+                            <span>${user.email || 'N/A'}</span>
+                        </div>
+                        <div class="user-detail">
+                            <label>Role</label>
+                            <span>${user.role || 'N/A'}</span>
+                        </div>
+                        <div class="user-detail">
+                            <label>Email Verified</label>
+                            <span>${user.isEmailVerified ? 'Yes' : 'No'}</span>
+                        </div>
+                    </div>
+                    
+                    ${user.kyc ? `
+                        <div class="kyc-section">
+                            <h3>KYC Information</h3>
+                            <div class="kyc-details">
+                                <div class="user-detail">
+                                    <label>Full Name</label>
+                                    <span>${user.kyc.fullName || 'N/A'}</span>
+                                </div>
+                                <div class="user-detail">
+                                    <label>ID Number</label>
+                                    <span>${user.kyc.idNumber || 'N/A'}</span>
+                                </div>
+                                <div class="user-detail">
+                                    <label>Status</label>
+                                    <span class="status-badge status-${user.kyc.status || 'pending'}">${user.kyc.status || 'Pending'}</span>
+                                </div>
+                                <div class="user-detail">
+                                    <label>Applicant ID</label>
+                                    <span>${user.kyc.applicantId || 'N/A'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    ` : '<div class="kyc-section"><h3>KYC Information</h3><p style="color: #666;">No KYC information available</p></div>'}
+                </div>
+            `).join('');
+        }
+
+        // Check authentication and load data on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            const accessToken = localStorage.getItem('access_token');
+            
+            if (!accessToken) {
+                // Redirect to login if no token
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Load verified KYC users
+            loadVerifiedKycUsers();
+        });
+    </script>
+    
+    <!-- Test script for debugging -->
+    <script src="test-api.js"></script>
+</body>
+</html>

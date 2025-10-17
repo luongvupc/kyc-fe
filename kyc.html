@@ -1,0 +1,97 @@
+<script src = "https://static.sumsub.com/idensic/static/sns-websdk-builder.js"></script>
+
+<!-- Navigation -->
+<div style="position: fixed; top: 1rem; right: 1rem; z-index: 1000;">
+    <a href="verified-kyc.html" style="background: rgba(102, 126, 234, 0.9); color: white; padding: 0.5rem 1rem; border-radius: 5px; text-decoration: none; font-size: 0.9rem; transition: background-color 0.3s ease;">View Verified KYC</a>
+</div>
+<style>
+    #sumsub-websdk-container {
+        opacity: 0.2;
+    }
+
+  
+   
+</style>
+<!-- iframe will be inserted as a child element -->
+<div id="sumsub-websdk-container"></div>
+
+
+<script>
+    /**
+     * @param accessToken - access token that you generated on the backend
+     */
+    function launchWebSdk(accessToken) {
+        let snsWebSdkInstance = snsWebSdk
+            .init(
+                accessToken,
+                // token update callback, must return Promise
+                // Access token expired
+                // get a new one and pass it to the callback to re-initiate the WebSDK
+                () => getNewAccessToken()
+            )
+            .withConf({
+                lang: "en", //language of WebSDK texts and comments (ISO 639-1 format)
+                theme: "dark" | "light",
+            })
+            .withOptions({ addViewportTag: false, adaptIframeHeight: true })
+            // see below what kind of messages WebSDK generates
+            .on("idCheck.onStepCompleted", (payload) => {
+                console.log("onStepCompleted", payload);
+            })
+            .on("idCheck.onError", (error) => {
+                console.log("onError", error);
+            })
+            .build();
+
+        // you are ready to go:
+        // just launch the WebSDK by providing the container element for it
+        snsWebSdkInstance.launch("#sumsub-websdk-container");
+    }
+
+    async function getNewAccessToken() {
+        try {
+            const accessToken = localStorage.getItem("access_token");
+            // my backend api is http://localhost:3000/kyc/sumsub-token, use https://1896291a25f2.ngrok-free.app when testing locally with fake webhook
+            const response = await fetch("https://e1379c124229.ngrok-free.app/kyc/sumsub-token?userId=1", {
+                headers: {
+                    'ngrok-skip-browser-warning': 'true',
+                    'Authorization': 'Bearer '+ accessToken
+                }
+            });
+            
+            console.log("Response status:", response.status);
+            console.log("Response headers:", response.headers);
+            
+            if (!response.ok) {
+                throw new Error(`HTTP error! status: ${response.status}`);
+            }
+            
+            // Get the response as text first to debug
+            const responseText = await response.text();
+            console.log("Response body:", responseText);
+            
+            // Try to parse as JSON
+            let data;
+            try {
+                data = JSON.parse(responseText);
+            } catch (parseError) {
+                console.error("Failed to parse JSON:", parseError);
+                console.error("Response was:", responseText);
+                throw new Error("Server returned invalid JSON");
+            }
+            
+            return data.token;
+        } catch (error) {
+            console.error("Error fetching new access token:", error);
+            // Return a fallback token or throw the error
+            throw error;
+        }
+    }
+    
+    (async function () {
+        const initialAccessToken = await getNewAccessToken();
+        launchWebSdk(initialAccessToken);
+    })();
+
+
+</script>

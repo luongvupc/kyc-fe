@@ -1,0 +1,17 @@
+{
+  "name": "kyc",
+  "version": "1.0.0",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "python3 -m http.server 9889",
+    "serve": "npx http-server -p 9889"
+  },
+  "author": "",
+  "license": "ISC",
+  "description": "",
+  "dependencies": {
+    "@sumsub/websdk": "^2.3.19"
+  }
+}
